@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaMart AI | Multi-Agent Support Demo</title>
+<style>
+:root{--bg:#080d18;--panel:#101a2b;--panel2:#142238;--line:#26364f;--text:#edf3ff;--muted:#9aaac2;--blue:#69a7ff;--cyan:#61d6df;--green:#62d6a5;--amber:#f4c46b;--purple:#b39aff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#172a49 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer}.shell{display:grid;grid-template-columns:245px 1fr;min-height:100vh}.sidebar{border-right:1px solid var(--line);padding:26px 18px;background:#0b1322}.brand{display:flex;gap:11px;align-items:center;padding:0 8px 28px}.logo{height:38px;width:38px;border-radius:12px;background:linear-gradient(135deg,#72b8ff,#6965e9);display:grid;place-items:center;font-weight:900;color:#07111f;font-size:18px}.brand strong{font-size:16px;letter-spacing:.3px}.brand small{display:block;color:var(--muted);font-size:11px}.navlabel{color:#71839e;font-size:10px;font-weight:800;letter-spacing:1.5px;padding:16px 10px 8px}.nav button{display:flex;width:100%;align-items:center;gap:11px;border:0;background:transparent;color:#aebbd0;padding:11px 12px;border-radius:10px;text-align:left;margin:3px 0}.nav button.active,.nav button:hover{background:#1a2b45;color:white}.nav .ico{width:18px;text-align:center;color:var(--blue)}.side-note{position:sticky;top:calc(100vh - 125px);margin:34px 4px 0;padding:13px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:11px;background:#101a2a}.side-note b{color:var(--amber);display:block;margin-bottom:5px}
+main{padding:28px clamp(18px,3vw,42px) 50px;max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:23px}.eyebrow{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}.top h1{font-size:26px;margin:5px 0 0;letter-spacing:-.7px}.top-right{display:flex;align-items:center;gap:10px}.pill{border:1px solid #5a492b;color:var(--amber);background:#332919;padding:7px 11px;border-radius:30px;font-size:11px;font-weight:700}.avatar{width:34px;height:34px;border-radius:50%;background:#253b5d;display:grid;place-items:center;font-weight:700}
+.notice{border:1px solid #72572b;background:linear-gradient(90deg,#302718,#1c1d25);padding:12px 15px;border-radius:12px;color:#f5d69b;display:flex;gap:10px;align-items:flex-start;margin-bottom:22px;font-size:12px}.notice strong{color:#ffe6b3}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:22px}.stat,.card{background:linear-gradient(150deg,#121f33,#0f1929);border:1px solid var(--line);border-radius:15px}.stat{padding:16px}.stat .label{color:var(--muted);font-size:11px}.stat .value{font-size:23px;font-weight:750;margin:5px 0 1px}.stat .sub{color:#8294ae;font-size:10px}.green{color:var(--green)}.blue{color:var(--blue)}.cyan{color:var(--cyan)}.purple{color:var(--purple)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(320px,.88fr);gap:16px}.card{padding:19px;margin-bottom:16px}.cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}.card h2{font-size:15px;margin:0}.muted{color:var(--muted)}.tiny{font-size:10px}.tag{border:1px solid var(--line);color:#b9c9df;padding:4px 8px;border-radius:20px;font-size:10px}
+.arch{display:grid;gap:10px}.node{border:1px solid #314766;background:#15243a;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}.node.primary{border-color:#527eb6;background:linear-gradient(90deg,#1c3554,#17283e)}.node .nleft{display:flex;align-items:center;gap:10px}.nodeicon{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#233e60;color:var(--cyan)}.node strong{display:block;font-size:12px}.node small{color:var(--muted);font-size:10px}.node .state{color:var(--green);font-size:10px}.down{text-align:center;color:#7188a9;height:7px;line-height:7px}.workers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.worker{padding:11px 8px;border-radius:11px;border:1px solid var(--line);background:#111d30;text-align:center}.worker .wicon{font-size:18px}.worker strong{display:block;font-size:10px;margin-top:4px}.worker small{font-size:9px;color:var(--muted)}.retrievers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.retriever{border:1px dashed #3b5678;border-radius:10px;padding:9px;text-align:center;background:#101c2d}.retriever b{font-size:10px;display:block}.retriever small{font-size:9px;color:var(--muted)}
+.chatbox{display:flex;flex-direction:column;min-height:430px}.chatmessages{flex:1;min-height:250px;max-height:355px;overflow:auto;padding:4px 2px 12px}.msg{max-width:94%;padding:11px 13px;border-radius:12px;margin:9px 0;font-size:12px;white-space:pre-wrap}.msg.bot{background:#182a43;border:1px solid #2c4566}.msg.user{background:#24456d;margin-left:auto;border:1px solid #3c6a9d}.msg .who{font-size:9px;color:var(--cyan);font-weight:800;letter-spacing:.8px;margin-bottom:4px}.inputrow{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:13px}.inputrow input{min-width:0;flex:1;background:#0b1423;border:1px solid #334764;border-radius:10px;color:white;padding:12px;font:inherit;font-size:12px;outline:none}.inputrow input:focus{border-color:var(--blue)}.send{background:linear-gradient(135deg,#6bb4ff,#6d76e9);color:#081322;border:0;border-radius:10px;padding:0 17px;font-weight:800}.quick{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px}.quick button{border:1px solid #334967;background:#14243a;color:#bcd1eb;padding:6px 9px;border-radius:20px;font-size:10px}.quick button:hover{border-color:var(--blue)}
+.trace{display:grid;gap:8px}.traceitem{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border:1px solid var(--line);background:#111e30;border-radius:10px;animation:fade .25s ease}.dot{height:8px;width:8px;border-radius:50%;background:var(--cyan);margin-top:5px;flex-shrink:0}.traceitem strong{font-size:11px;display:block}.traceitem small{color:var(--muted);font-size:10px}.traceitem.done .dot{background:var(--green)}@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.page{display:none}.page.active{display:block}.section-title{font-size:18px;margin:4px 0 5px}.section-desc{color:var(--muted);font-size:12px;margin:0 0 18px}.featuregrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.feature{border:1px solid var(--line);background:#111e30;padding:15px;border-radius:13px}.feature .ficon{font-size:20px}.feature h3{font-size:12px;margin:8px 0 4px}.feature p{color:var(--muted);font-size:11px;margin:0}.architecture-full{display:grid;gap:12px;max-width:850px}.flowrow{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.footer{color:#71839e;font-size:10px;text-align:center;padding:16px 0 0}
+@media(max-width:950px){.shell{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line);padding:13px 15px}.brand{padding:0 6px 10px}.nav{display:flex;gap:5px;overflow:auto}.navlabel,.side-note{display:none}.nav button{white-space:nowrap;width:auto;padding:8px 10px}.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}main{padding-top:20px}}
+@media(max-width:560px){.top{align-items:flex-start;flex-direction:column}.top h1{font-size:22px}.top-right{align-self:flex-end;margin-top:-42px}.stats{gap:8px}.stat{padding:12px}.stat .value{font-size:19px}.workers{grid-template-columns:repeat(2,1fr)}.retrievers{grid-template-columns:1fr}.featuregrid{grid-template-columns:1fr}.flowrow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">N</div><div><strong>NovaMart AI</strong><small>Agentic Support Platform</small></div></div>
+ <div class="navlabel">WORKSPACE</div>
+ <nav class="nav">
+  <button class="active" data-page="overview"><span class="ico">▦</span> Overview</button>
+  <button data-page="playground"><span class="ico">✳</span> AI Playground</button>
+  <button data-page="architecture"><span class="ico">⌘</span> Architecture</button>
+  <button data-page="engineering"><span class="ico">⌁</span> Engineering Notes</button>
+ </nav>
+ <div class="side-note"><b>DEMO ENVIRONMENT</b>This portfolio interface uses illustrative sample data and simulated agent traces. It does not make live AWS calls.</div>
+</aside>
+<main>
+ <header class="top"><div><div class="eyebrow">APPLIED AI · MULTI-AGENT SYSTEMS</div><h1 id="pageTitle">System overview</h1></div><div class="top-right"><span class="pill">● Prototype · Simulated</span><div class="avatar">NM</div></div></header>
+ <div class="notice"><span>⚠</span><div><strong>Portfolio demonstration — not a live AWS deployment.</strong> The original project implementation uses AWS services; this browser demo illustrates its architecture and example workflows with local sample data. No customer data or cloud resources are accessed.</div></div>
+
+ <section class="page active" id="overview">
+  <div class="stats">
+   <div class="stat"><div class="label">SPECIALISED AGENTS</div><div class="value blue">5</div><div class="sub">Orchestrator + four worker agents</div></div>
+   <div class="stat"><div class="label">POLICY RETRIEVERS</div><div class="value cyan">3</div><div class="sub">Returns · Shipping · Warranty</div></div>
+   <div class="stat"><div class="label">SHARED STATE</div><div class="value purple">DynamoDB</div><div class="sub">Version-based optimistic locking</div></div>
+   <div class="stat"><div class="label">OBSERVABILITY</div><div class="value green">X-Ray</div><div class="sub">Trace and log integration in project</div></div>
+  </div>
+  <div class="grid2">
+   <div>
+    <div class="card">
+     <div class="cardhead"><h2>Multi-agent architecture</h2><span class="tag">ORCHESTRATOR → WORKERS</span></div>
+     <div class="arch">
+      <div class="node primary"><div class="nleft"><div class="nodeicon">✳</div><div><strong>Orchestrator Agent</strong><small>Classifies intent · routes tasks · manages workflow state</small></div></div><span class="state">ROUTER</span></div>
+      <div class="down">↓</div>
+      <div class="workers">
+       <div class="worker"><div class="wicon">▤</div><strong>Inventory</strong><small>Orders & customer data</small></div>
+       <div class="worker"><div class="wicon">⌕</div><strong>Policy</strong><small>Parallel RAG retrieval</small></div>
+       <div class="worker"><div class="wicon">↺</div><strong>Refund</strong><small>Eligibility decisions</small></div>
+       <div class="worker"><div class="wicon">✉</div><strong>Communication</strong><small>Final response</small></div>
+      </div>
+      <div class="down">↓ Policy agent fans out to three retrievers</div>
+      <div class="retrievers"><div class="retriever"><b>Returns Retriever</b><small>Bedrock Knowledge Base</small></div><div class="retriever"><b>Shipping Retriever</b><small>Bedrock Knowledge Base</small></div><div class="retriever"><b>Warranty Retriever</b><small>Bedrock Knowledge Base</small></div></div>
+     </div>
+    </div>
+    <div class="card"><div class="cardhead"><h2>Core engineering capabilities</h2><span class="tag">PROJECT DESIGN</span></div>
+     <div class="featuregrid">
+      <div class="feature"><div class="ficon">⚡</div><h3>Parallel RAG</h3><p>Three policy retrievers execute concurrently and combine relevant results.</p></div>
+      <div class="feature"><div class="ficon">◈</div><h3>Shared workflow state</h3><p>DynamoDB state updates use version checks to handle concurrent writes.</p></div>
+      <div class="feature"><div class="ficon">⛨</div><h3>Guardrails</h3><p>Bedrock Guardrails are configured for content filtering and sensitive information handling.</p></div>
+     </div>
+    </div>
+   </div>
+   <div>
+    <div class="card chatbox">
+     <div class="cardhead"><h2>Try the support assistant</h2><span class="tag">SAMPLE DATA</span></div>
+     <div class="quick"><button data-query="I want to return my wireless headphones from order ORD-27176">Return an order</button><button data-query="What is the return policy for premium customers?">Ask about policy</button><button data-query="What is my customer tier?">Check my account tier</button></div>
+     <div class="chatmessages" id="messages"><div class="msg bot"><div class="who">NOVAMART ASSISTANT</div>Hello! I'm the NovaMart support demo. Try asking about a return, a policy or a customer account. This prototype uses illustrative seeded data.</div></div>
+     <div class="inputrow"><input id="query" placeholder="Ask about an order, return or policy…" autocomplete="off"><button class="send" id="send">Send ↗</button></div>
+    </div>
+    <div class="card"><div class="cardhead"><h2>Agent execution trace</h2><span class="tag" id="traceState">WAITING</span></div><div class="trace" id="trace"><div class="muted tiny">Submit a question to see the illustrative routing sequence.</div></div></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="page" id="playground">
+  <h2 class="section-title">AI Playground</h2><p class="section-desc">Explore three example workflows. Responses and traces below are deterministic demonstrations, not live model output.</p>
+  <div class="card">
+   <div class="cardhead"><h2>Choose a scenario</h2><span class="tag">LOCAL SIMULATION</span></div>
+   <div class="quick"><button data-query="I want to return my wireless headphones from order ORD-27176">Return request</button><button data-query="What is the return policy for premium customers?">Policy question</button><button data-query="What is my customer tier?">Customer account</button></div>
+   <div class="chatmessages" id="messages2" style="min-height:180px"><div class="msg bot"><div class="who">NOVAMART ASSISTANT</div>Select a scenario above or enter a question below.</div></div>
+   <div class="inputrow"><input id="query2" placeholder="Enter a sample customer question…"><button class="send" id="send2">Run scenario ↗</button></div>
+  </div>
+  <div class="card"><div class="cardhead"><h2>What this demonstrates</h2><span class="tag">WORKFLOW CONCEPT</span></div><div class="featuregrid"><div class="feature"><div class="ficon">01</div><h3>Intent routing</h3><p>The orchestrator selects specialist agents based on the request type.</p></div><div class="feature"><div class="ficon">02</div><h3>Specialist execution</h3><p>Workers retrieve order facts, evaluate return rules or search policy sources.</p></div><div class="feature"><div class="ficon">03</div><h3>Response synthesis</h3><p>The communication agent composes a single customer-facing response.</p></div></div></div>
+ </section>
+
+ <section class="page" id="architecture">
+  <h2 class="section-title">System architecture</h2><p class="section-desc">A high-level view based on the NovaMart project README and implementation files.</p>
+  <div class="card architecture-full">
+   <div class="node primary"><div class="nleft"><div class="nodeicon">◎</div><div><strong>Customer request</strong><small>Order status · Returns · Policy questions · Account enquiries</small></div></div><span class="tag">INPUT</span></div>
+   <div class="down">↓</div>
+   <div class="node"><div class="nleft"><div class="nodeicon">✳</div><div><strong>Orchestrator Agent</strong><small>Strands Agent · intent routing · workflow coordination</small></div></div><span class="tag">CLAUDE HAIKU</span></div>
+   <div class="down">↓</div>
+   <div class="flowrow">
+    <div class="node"><div class="nleft"><div class="nodeicon">▤</div><div><strong>Inventory Agent</strong><small>DynamoDB order/customer lookups</small></div></div></div>
+    <div class="node"><div class="nleft"><div class="nodeicon">⌕</div><div><strong>Policy Agent</strong><small>Parallel multi-agent RAG</small></div></div></div>
+    <div class="node"><div class="nleft"><div class="nodeicon">↺</div><div><strong>Refund Agent</strong><small>Return eligibility and refund workflow</small></div></div></div>
+    <div class="node"><div class="nleft"><div class="nodeicon">✉</div><div><strong>Communication Agent</strong><small>Final customer response</small></div></div></div>
+   </div>
+   <div class="down">↓ Policy retrieval fans out concurrently</div>
+   <div class="retrievers"><div class="retriever"><b>Returns</b><small>Bedrock Knowledge Base</small></div><div class="retriever"><b>Shipping</b><small>Bedrock Knowledge Base</small></div><div class="retriever"><b>Warranty</b><small>Bedrock Knowledge Base</small></div></div>
+   <div class="down">↓</div>
+   <div class="flowrow">
+    <div class="node"><div class="nleft"><div class="nodeicon">▦</div><div><strong>Amazon DynamoDB</strong><small>Orders · Customers · WorkflowState</small></div></div></div>
+    <div class="node"><div class="nleft"><div class="nodeicon">⛨</div><div><strong>Bedrock Guardrails</strong><small>Safety policies and PII handling</small></div></div></div>
+    <div class="node"><div class="nleft"><div class="nodeicon">☁</div><div><strong>Amazon Bedrock</strong><small>Foundation model inference</small></div></div></div>
+    <div class="node"><div class="nleft"><div class="nodeicon">⌁</div><div><strong>CloudWatch & X-Ray</strong><small>Logs and distributed traces</small></div></div></div>
+   </div>
+   <div class="muted tiny">The source project also includes AgentCore Runtime and deployment configuration. Runtime availability is not asserted by this prototype.</div>
+  </div>
+ </section>
+
+ <section class="page" id="engineering">
+  <h2 class="section-title">Engineering notes</h2><p class="section-desc">A concise technical walkthrough of the implementation themes represented in the project.</p>
+  <div class="featuregrid">
+   <div class="feature"><div class="ficon">⌘</div><h3>Agent orchestration</h3><p>A central orchestrator delegates to specialist Strands Agents rather than handling every task in one prompt.</p></div>
+   <div class="feature"><div class="ficon">⇄</div><h3>Concurrent retrieval</h3><p>The policy coordinator fans out returns, shipping and warranty retrieval tasks using a thread pool, then merges results.</p></div>
+   <div class="feature"><div class="ficon">▦</div><h3>State consistency</h3><p>Workflow state is stored in DynamoDB with version-based optimistic locking for conditional updates.</p></div>
+   <div class="feature"><div class="ficon">⛨</div><h3>Responsible AI</h3><p>Guardrail configuration covers content categories, sensitive information and restricted topics.</p></div>
+   <div class="feature"><div class="ficon">⌁</div><h3>Observability</h3><p>The project includes tracing and logging integrations intended to make agent execution inspectable.</p></div>
+   <div class="feature"><div class="ficon">☁</div><h3>Cloud deployment</h3><p>Infrastructure and runtime configuration cover AWS resources and AgentCore deployment workflows.</p></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>How to explain the hard part</h2><p class="muted" style="font-size:12px">“The challenging part was coordinating several specialised agents while keeping their shared context consistent. I worked with a workflow-state pattern in DynamoDB and a parallel retrieval design for policy information, so different knowledge sources could be queried and their results brought together. I also had to consider guardrails and observability, because a useful multi-agent system needs to be traceable and controlled, not simply capable of generating an answer.”</p></div>
+  <div class="card"><h2>Project provenance</h2><p class="muted" style="font-size:11px">This demo is a portfolio presentation layer created from the supplied NovaMart course project materials. The underlying project README identifies it as a Udacity School of AI Course 3.3 capstone using the Strands Agents SDK and Amazon Bedrock AgentCore. The interface here is a separate local prototype and should not be represented as a production application or a live AWS service.</p></div>
+ </section>
+ <div class="footer">NOVAMART AI · MULTI-AGENT CUSTOMER SUPPORT · PORTFOLIO PROTOTYPE</div>
+</main>
+</div>
+<script>
+const titles={overview:"System overview",playground:"AI playground",architecture:"System architecture",engineering:"Engineering notes"};
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));document.getElementById(b.dataset.page).classList.add("active");document.getElementById("pageTitle").textContent=titles[b.dataset.page]}));
+function classify(q){let s=q.toLowerCase();if(/return|refund|order|headphone/.test(s))return"return";if(/policy|shipping|warranty|delivery/.test(s))return"policy";if(/tier|account|premium|customer/.test(s))return"account";return"general"}
+function scenario(q){
+ let t=classify(q),steps=[],answer="";
+ if(t==="return"){
+  steps=[["Orchestrator Agent","Identifies an order return request and starts the workflow."],["Inventory Agent","Looks up sample customer CUST-001 and order ORD-27176."],["Refund Agent","Applies the sample Premium return window to the retrieved order facts."],["Communication Agent","Composes the final customer-facing response."]];
+  answer="Using the illustrative sample record: CUST-001 is a Premium customer and order ORD-27176 is shown as placed 12 days ago. The project’s sample rule allows a 60-day return window for Premium customers, so this example is within that window. In a live system, the agent would still verify the order and policy records before confirming the next step.";
+ }else if(t==="policy"){
+  steps=[["Orchestrator Agent","Routes the policy question to the Policy Agent."],["Policy Agent","Coordinates three policy retrieval tasks in parallel."],["Returns Retriever","Searches the returns knowledge source."],["Shipping Retriever","Searches the shipping knowledge source."],["Warranty Retriever","Searches the warranty knowledge source."],["Communication Agent","Combines retrieved context into a final response."]];
+  answer="This question is routed to the Policy Agent. In the implemented design, it fans out to returns, shipping and warranty knowledge-base retrievers concurrently, then merges the results. This local demo visualises that workflow; it does not query live Bedrock Knowledge Bases.";
+ }else if(t==="account"){
+  steps=[["Orchestrator Agent","Recognises an account-information request."],["Inventory Agent","Looks up the customer tier in the sample customer data."],["Communication Agent","Composes the response using the retrieved account context."]];
+  answer="The sample customer profile CUST-001 is marked Premium. Account questions are routed to the Inventory Agent because customer tier information comes from customer records, not policy documents. This is an illustrative sample response.";
+ }else{
+  steps=[["Orchestrator Agent","Classifies the request and selects a route."],["Communication Agent","Prepares a response or requests additional information."]];
+  answer="This prototype can illustrate the high-level routing pattern, but the supplied example workflows focus on orders, customer accounts and policy enquiries. Try one of the suggested scenarios for a more detailed trace.";
+ }
+ return {steps,answer};
+}
+function addMessage(container,who,text){let d=document.createElement("div");d.className="msg "+(who==="YOU"?"user":"bot");let w=document.createElement("div");w.className="who";w.textContent=who;let p=document.createElement("div");p.textContent=text;d.append(w,p);container.appendChild(d);container.scrollTop=container.scrollHeight}
+function run(q,container,trace){
+ if(!q.trim())return;
+ addMessage(container,"YOU",q.trim());
+ let result=scenario(q.trim());addMessage(container,"NOVAMART ASSISTANT",result.answer);
+ trace.innerHTML="";document.getElementById("traceState").textContent="SIMULATED TRACE";
+ result.steps.forEach((s,i)=>{let d=document.createElement("div");d.className="traceitem done";let dot=document.createElement("span");dot.className="dot";let body=document.createElement("div");let b=document.createElement("strong");b.textContent=String(i+1).padStart(2,"0")+" · "+s[0];let sm=document.createElement("small");sm.textContent=s[1];body.append(b,sm);d.append(dot,body);trace.append(d)});
+}
+function setup(inputId,sendId,msgId,traceId){let input=document.getElementById(inputId),container=document.getElementById(msgId),trace=document.getElementById(traceId);function go(){run(input.value,container,trace);input.value=""}document.getElementById(sendId).addEventListener("click",go);input.addEventListener("keydown",e=>{if(e.key==="Enter")go()});return {input,container,trace}}
+let main=setup("query","send","messages","trace");let second=setup("query2","send2","messages2","trace");
+document.querySelectorAll("[data-query]").forEach(b=>b.addEventListener("click",()=>{let q=b.dataset.query;let page=document.querySelector(".page.active").id;if(page==="playground"){second.input.value=q;second.input.focus()}else{main.input.value=q;main.input.focus()}}));
+</script>
+</body></html>
